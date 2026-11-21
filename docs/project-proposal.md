@@ -8,18 +8,14 @@ requirements must be respected. A short example can help someone outside your
 field understand the problem.)
 
 **The problem and goal in my project:**
-A small furniture factory makes three products: chairs, tables and sofas. Each
-product needs several raw materials: wood, screws, paint, fabric and foam. Some
-materials are shared: chairs and tables both need paint, and all three need wood
-and screws. If one material runs out, every product that needs it stops, and the
-factory loses sales. If the factory orders too much, the warehouse fills up and
-money is stuck in materials it does not use yet.
+Managers often need answers from a company database, but most of them cannot
+write SQL. Real databases are also messy: column names are unclear, data is
+spread across several tables, some orders are cancelled, and the same value
+can be written in different ways (for example "Haifa" and "haifa").
 
-My goal is to find an ordering rule for each material (when to order, how much,
-and from which supplier) that keeps the total yearly cost as low as possible.
-The total cost includes storage, ordering and lost sales. The limits are: the
-warehouse has a fixed capacity shared by all materials, and at least 95% of
-customer demand must be met.
+My goal is to build an agent that answers business questions about an online
+store database, such as "Which 3 customers from Haifa spent the most money in
+2025?", and gets the correct answer even when the data is messy.
 
 ## 2. The simulator
 
@@ -31,21 +27,15 @@ name an option you want to explore and explain what you need to check.)
 
 **The simulator in my project:**
 
-I will write a simulation in Python (possibly with the SimPy library) that plays
-out one year in the factory, day by day, in a few seconds. Each day, customer
-orders arrive, the factory uses materials to build products, stock goes down,
-and new deliveries arrive. Demand changes during the year; for example, sofas
-sell more in winter. Each material can be bought from a cheap supplier that is
-slow or from a more expensive supplier that is fast.
+My ground is an SQLite database of an online store (customers, orders, order
+items and products), which I will create with fixed data. I will add realistic
+problems on purpose, such as cancelled orders and inconsistent city names.
 
-Input: the ordering rule for each material, in a JSON file.
-Output: a report for each material and product: how many days it ran out,
-which products stopped because of it, average stock, warehouse use, and the
-total cost.
+Next to it, I will write a list of about 30 to 50 questions, each with a correct
+answer that I check by hand. The database runs any read-only query and returns
+either the result or an error message. It contains no AI and always gives the
+same result for the same query.
 
-The simulation uses a random seed, so the same rules always give the same
-result. I still need to check that the simulation is correct, for example by
-comparing a simple one-material case to the classic textbook formula (EOQ).
 ## 3. The agent's role
 
 (Explain what the language-model-based agent will decide or change, and how it
@@ -57,18 +47,16 @@ you still need to answer.)
 
 **The agent in my project:**
 
-The agent chooses the ordering rule for each material: when to order, how much,
-from which supplier, and whether to order the same amount all year or more in
-busy seasons. After each simulated year, it reads the detailed report and
-decides what to change. For example, if chairs and tables stopped because paint
-ran out, it changes the paint rule instead of changing everything. Each round
-depends on what it learned in the previous round.
+The agent receives a question in plain English. It first explores the tables,
+then writes a query, runs it, and reads the result or the error. If something
+looks wrong, for example an unknown column, zero results, or a suspicious total,
+it works out why and fixes the query. It repeats this until the answer makes
+sense. The agent can only read data; it cannot change or delete anything.
 
-An optimizer without a language model (for example Optuna) can search the same
-choices, because it sees only the total cost. I will compare the agent against
-it and against random search. My open question is whether the agent, by reading
-the detailed report, reaches good rules in fewer simulated years than the
-optimizer, or whether the optimizer does just as well.
+A simple program without a language model cannot write SQL, so the real
+question is whether the loop helps. I will compare the agent with and without
+the loop: one single attempt versus several rounds of fixing. My open question
+is: on harder questions, does the loop answer more of them correctly?
 
 ## Explain your project to someone outside your field
 
@@ -84,10 +72,8 @@ unexplained abbreviations. Do not simply copy your answers above.)
 
 **My project in simple words:**
 
-Imagine a small furniture workshop. To build chairs, tables and sofas it needs
-wood, paint, fabric and other materials. If the paint runs out, both chairs and
-tables stop; if it buys too much fabric, the storeroom is full. In my project, a
-computer program plays out a whole year in the workshop in a few seconds. An AI
-assistant acts like the workshop manager: it decides when and how much of each
-material to buy, looks at what went wrong during the year, and improves its
-decisions step by step.
+Imagine a manager who wants to ask the company's records a simple question,
+like "Who are our best customers this year?", but does not know the special
+language needed to ask. My AI assistant translates the question into that
+language, checks whether the answer makes sense, and if it finds a mistake, it
+fixes it and tries again until the answer is right.
