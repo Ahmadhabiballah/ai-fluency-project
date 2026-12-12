@@ -21,5 +21,7 @@ The format, with an example (copy the shape, not the words):
 
 ## My log
 
-- W02 · Claude (Opus 5.5) · Used for: explaining the lecture slides and course website, guiding the setup (WSL, Git, uv, VS Code, GitHub), suggesting project ideas, and drafting my proposal text · Checked by: running each command myself and checking the output; comparing the project ideas and choosing the inventory one; reading the proposal draft and keeping only what I understand
+- W02 · Claude (Opus 5.5) · Used for: explaining the lecture slides and course website, guiding the setup (WSL, Git, uv, VS Code, GitHub), suggesting project ideas, and drafting my proposal text · Checked by: running each command myself and checking the output; comparing the project ideas and choosing the inventory one; reading the proposal draft and keeping only what I understand 
+
+- W03 · GitHub Copilot CLI (Copilot Fusion, auto-picked GPT-5.6 Luna) and Claude (Opus 5.5) as a tutor · Used for: Copilot explained cooling.py, checked team/ with the team-check skill, and wrote the commit for that skill; Claude guided me step by step · Checked by: running cooling.py myself and comparing to the table; reading every command before approving; checking the commit with git show --stat HEAD; I published the branch myself
 
