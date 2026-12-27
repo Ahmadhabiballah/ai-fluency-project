@@ -17,6 +17,10 @@ My goal is to build an agent that answers business questions about an online
 store database, such as "Which 3 customers from Haifa spent the most money in
 2025?", and gets the correct answer even when the data is messy.
 
+I will measure success with one number: the percentage of questions answered correctly. I will give the same 50 questions to the agent twice, once with a single attempt and once with the repair loop. The project succeeds if the loop scores at least 20 percentage points higher, which means at least 10 more correct answers.
+
+The limits are: the agent can only read the database, and it gets at most 5 repair rounds per question.
+
 ## 2. The simulator
 
 (Describe a program or model that could simulate your system and calculate what
@@ -31,10 +35,12 @@ My ground is an SQLite database of an online store (customers, orders, order
 items and products), which I will create with fixed data. I will add realistic
 problems on purpose, such as cancelled orders and inconsistent city names.
 
-Next to it, I will write a list of about 30 to 50 questions, each with a correct
+Next to it, I will write a list of  50 questions, each with a correct
 answer that I check by hand. The database runs any read-only query and returns
 either the result or an error message. It contains no AI and always gives the
 same result for the same query.
+
+I checked existing options first. The sample databases Chinook and Northwind are too clean for my test: they have no cancelled orders and no city names written in different ways. Public benchmarks such as BIRD and Spider come with ready answers, but a 2026 study (arXiv 2601.08778) found errors in more than half of the questions it checked. I build my own database so that I know every problem in it and can check every answer by hand.
 
 ## 3. The agent's role
 
@@ -77,3 +83,5 @@ like "Who are our best customers this year?", but does not know the special
 language needed to ask. My AI assistant translates the question into that
 language, checks whether the answer makes sense, and if it finds a mistake, it
 fixes it and tries again until the answer is right.
+
+To test it, I build a small practice store with made-up customers and orders, and I hide some typical mistakes in the records. Then I write 50 questions and work out the right answer to each one myself, like a teacher preparing an exam. The assistant takes the exam twice: once when it must hand in its first answer, and once when it may check and fix its work. Comparing the two scores shows whether fixing really helps.
