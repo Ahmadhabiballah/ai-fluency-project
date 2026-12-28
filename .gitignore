@@ -21,3 +21,5 @@ desktop.ini
 # Editor folders.
 .vscode/
 .idea/
+
+data/store.db
