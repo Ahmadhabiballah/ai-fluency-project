@@ -99,6 +99,25 @@ def build_products():
     ]
 
 
+PRODUCT_COSTS = {
+    1: 9.50,
+    2: 8.25,
+    3: 13.50,
+    4: 19.50,
+    5: 11.00,
+    6: 6.50,
+    7: 5.25,
+    8: 21.50,
+    9: 12.75,
+    10: 12.00,
+    11: 8.00,
+    12: 4.00,
+    13: 14.50,
+    14: 7.50,
+    15: 29.00,
+}
+
+
 def build_orders(rng, customers):
     start = date(2024, 1, 1)
     end = date(2025, 12, 31)
@@ -144,6 +163,37 @@ def create_database():
     products = build_products()
     orders = build_orders(rng, customers)
     order_items = build_order_items(rng, orders, products)
+    products_with_cost = [
+        (*product, PRODUCT_COSTS[product[0]])
+        for product in products
+    ]
+
+    customers = [
+        (cust_id, name, city + " " if cust_id in {16, 20, 22} else city)
+        for cust_id, name, city in customers
+    ]
+    orders = [
+        (
+            order_id,
+            cust_id,
+            (
+                f"{order_date[8:10]}/{order_date[5:7]}/{order_date[:4]}"
+                if order_id % 10 == 7
+                else order_date
+            ),
+            status,
+        )
+        for order_id, cust_id, order_date, status in orders
+    ]
+    order_items = [
+        (
+            order_id,
+            product_id,
+            qty,
+            round(unit_price * 100) if order_id % 12 == 6 else unit_price,
+        )
+        for order_id, product_id, qty, unit_price in order_items
+    ]
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     if DB_PATH.exists():
@@ -163,7 +213,8 @@ def create_database():
                 product_id INTEGER PRIMARY KEY,
                 name TEXT NOT NULL,
                 category TEXT NOT NULL,
-                price REAL NOT NULL
+                price REAL NOT NULL,
+                cost REAL NOT NULL
             );
 
             CREATE TABLE orders (
@@ -190,8 +241,8 @@ def create_database():
             customers,
         )
         connection.executemany(
-            "INSERT INTO products (product_id, name, category, price) VALUES (?, ?, ?, ?)",
-            products,
+            "INSERT INTO products (product_id, name, category, price, cost) VALUES (?, ?, ?, ?, ?)",
+            products_with_cost,
         )
         connection.executemany(
             "INSERT INTO orders (order_id, cust_id, ord_dt, status) VALUES (?, ?, ?, ?)",
