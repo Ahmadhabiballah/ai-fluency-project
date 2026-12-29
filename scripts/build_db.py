@@ -145,6 +145,33 @@ def create_database():
     orders = build_orders(rng, customers)
     order_items = build_order_items(rng, orders, products)
 
+    customers = [
+        (cust_id, name, city + " " if cust_id in {16, 20, 22} else city)
+        for cust_id, name, city in customers
+    ]
+    orders = [
+        (
+            order_id,
+            cust_id,
+            (
+                f"{order_date[8:10]}/{order_date[5:7]}/{order_date[:4]}"
+                if order_id % 10 == 7
+                else order_date
+            ),
+            status,
+        )
+        for order_id, cust_id, order_date, status in orders
+    ]
+    order_items = [
+        (
+            order_id,
+            product_id,
+            qty,
+            round(unit_price * 100) if order_id % 12 == 6 else unit_price,
+        )
+        for order_id, product_id, qty, unit_price in order_items
+    ]
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     if DB_PATH.exists():
         DB_PATH.unlink()
